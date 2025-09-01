@@ -6,7 +6,8 @@ class Price extends Model<InferAttributes<Price>, InferCreationAttributes<Price>
 	declare id: CreationOptional<number>;
 	declare priceCents: number;
 	declare packageId: ForeignKey<Package['id']>;
-
+	declare municipality?: string;
+	
 	declare createdAt: CreationOptional<Date>;
 	declare updatedAt: CreationOptional<Date>;
 }
@@ -20,6 +21,10 @@ Price.init({
 	priceCents: {
 		type: DataTypes.INTEGER,
 		allowNull: false,
+	},
+	municipality: {
+		type: DataTypes.STRING,
+		allowNull: true,
 	},
 	createdAt: DataTypes.DATE,
 	updatedAt: DataTypes.DATE,

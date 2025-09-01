@@ -1,12 +1,14 @@
 import { sequelizeConnection } from '../db/config'
 import { Package } from '../models/package';
 import { Price } from '../models/price';
+import { Municipality } from '../models/municipality';
 
 export default {
     async getAll() {
         return await Package.findAll({
             include: [
                 { model: Price, as: 'prices' },
+                { model: Municipality, as: 'municipalities' },
             ],
         });
     },
