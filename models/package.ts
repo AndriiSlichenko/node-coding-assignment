@@ -1,6 +1,6 @@
-import {type Association, type CreationOptional, DataTypes, type InferAttributes, type InferCreationAttributes, Model, type NonAttribute} from 'sequelize';
-import {sequelizeConnection} from '../db/config';
-import {Price} from './price';
+import { type Association, type CreationOptional, DataTypes, type InferAttributes, type InferCreationAttributes, Model, type NonAttribute } from 'sequelize';
+import { sequelizeConnection } from '../db/config';
+import { Price } from './price';
 
 class Package extends Model<InferAttributes<Package>, InferCreationAttributes<Package>> {
 	declare static associations: {
@@ -39,4 +39,4 @@ Package.hasMany(Price, {
 	as: 'prices',
 });
 
-export {Package};
+export { Package };
