@@ -12,15 +12,43 @@ export default {
             ],
         });
     },
-    async updatePackagePrice(pack: Package, newPriceCents: number) {
+    async updatePackagePrice(pack: Package, newPriceCents: number, municipality?: string) {
+        // TODO: if updating price for municipality -> update or create in model municipality and add history if municipality is updated
         try {
             const newPackage = await sequelizeConnection.transaction(async t => {
-                await Price.create({
-                    packageId: pack.id,
-                    priceCents: pack.priceCents,
-                }, { transaction: t });
 
-                pack.priceCents = newPriceCents;
+                // try to get municipality 
+                if (municipality) {
+                    const foundMunicipality = await Municipality.findOne({ where: { packageId: pack.id, municipality } });
+
+                    if (!foundMunicipality) {
+                        // create municipality
+                        await Municipality.create({
+                            packageId: pack.id,
+                            priceCents: newPriceCents,
+                            municipality,
+                        }, { transaction: t });
+                    } else {
+                        //add to history and update municipality
+                        await Price.create({
+                            packageId: pack.id,
+                            priceCents: foundMunicipality.priceCents,
+                            municipality,
+                        }, { transaction: t });
+
+                        foundMunicipality.priceCents = newPriceCents;
+                        foundMunicipality.save({ transaction: t });
+                    }
+                } else {
+                    // add to history
+                    await Price.create({
+                        packageId: pack.id,
+                        priceCents: pack.priceCents,
+                    }, { transaction: t });
+
+                    // update existed package
+                    pack.priceCents = newPriceCents;
+                }
 
                 return pack.save({ transaction: t });
             });
@@ -30,8 +58,9 @@ export default {
             throw new Error('Error handling the transaction');
         }
     },
-    async priceFor(municipality: string) {
-        const foundPackage = await Package.findOne({ where: { name: municipality } });
+    async priceFor(pack: Package, municipality: string) {
+        const packageId = pack.id;
+        const foundPackage = await Municipality.findOne({ where: { packageId, municipality } });
 
         if (!foundPackage) {
             return null;

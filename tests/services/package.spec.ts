@@ -43,7 +43,7 @@ describe('PackageService', () => {
 
 		await packageService.updatePackagePrice(pack, 200_00, 'Göteborg');
 
-		const response = await packageService.priceFor('Göteborg');
+		const response = await packageService.priceFor(pack, 'Göteborg');
 
 		expect(response).toBe(200_00);
 	});
