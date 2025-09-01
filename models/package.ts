@@ -15,7 +15,7 @@ class Package extends Model<InferAttributes<Package>, InferCreationAttributes<Pa
 	declare prices?: NonAttribute<Price[]>;
 	declare municipalities?: NonAttribute<Municipality[]>;
 
-	declare createdAt: CreationOptional<Date>;
+	declare createdAt?: Date;
 	declare updatedAt: CreationOptional<Date>;
 }
 
@@ -35,11 +35,14 @@ Package.init({
 		allowNull: false,
 		defaultValue: 0,
 	},
-	createdAt: DataTypes.DATE,
+	createdAt: {
+		type: DataTypes.DATE,
+		allowNull: true,
+		defaultValue: DataTypes.NOW,
+	},
 	updatedAt: DataTypes.DATE,
 }, {
 	sequelize: sequelizeConnection,
-	timestamps: false,
 });
 
 Package.hasMany(Price, {

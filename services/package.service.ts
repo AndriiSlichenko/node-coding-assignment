@@ -26,7 +26,8 @@ export default {
                 }
 
                 if (date) {
-                    pack.createdAt = date;
+                    pack.setDataValue('createdAt', date);
+                    pack.changed('createdAt', true);  // force Sequelize to treat it as modified
                 }
 
                 return pack.save({ transaction: t });

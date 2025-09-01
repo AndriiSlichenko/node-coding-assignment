@@ -35,6 +35,7 @@ describe('PriceService', () => {
         expect(response).toStrictEqual({
             Göteborg: [30_00],
             Stockholm: [40_00, 100_00],
+            without_municipality: [20_00],
         });
     });
 
@@ -55,6 +56,26 @@ describe('PriceService', () => {
 
         expect(response).toStrictEqual({
             Stockholm: [40_00, 100_00],
+        });
+    });
+
+    it('Supports filtering on provided year and package', async () => {
+        const basic = await Package.create({ name: 'basic', priceCents: 20_00 });
+        const date = new Date();
+
+        date.setFullYear(2019);
+        await PackageService.updatePackagePrice(basic, 20_00, undefined, date);
+        await PackageService.updatePackagePrice(basic, 30_00, undefined, date);
+
+        date.setFullYear(2020);
+        await PackageService.updatePackagePrice(basic, 40_00, undefined, date);
+        await PackageService.updatePackagePrice(basic, 50_00, undefined, date);
+        await PackageService.updatePackagePrice(basic, 60_00, undefined, date);
+
+        const response = await PriceService.getPriceHistory(basic, date);
+
+        expect(response).toStrictEqual({
+            without_municipality: [30_00, 40_00, 50_00, 60_00],
         });
     })
 });

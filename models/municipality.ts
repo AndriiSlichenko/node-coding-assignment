@@ -8,8 +8,8 @@ class Municipality extends Model<InferAttributes<Municipality>, InferCreationAtt
     declare municipality: string;
 	declare packageId: ForeignKey<Package['id']>;
 
-	declare createdAt: CreationOptional<Date>;
-	declare updatedAt: CreationOptional<Date>;
+	declare createdAt?: Date;
+	declare updatedAt?: Date;
 }
 
 Municipality.init({
@@ -26,8 +26,16 @@ Municipality.init({
         type: DataTypes.STRING,
 		allowNull: false,
     },
-	createdAt: DataTypes.DATE,
-	updatedAt: DataTypes.DATE,
+	createdAt: {
+		type: DataTypes.DATE,
+		allowNull: true,
+		defaultValue: DataTypes.NOW,
+	},
+	updatedAt: {
+		type: DataTypes.DATE,
+		allowNull: true,
+		defaultValue: DataTypes.NOW,
+	},
 }, {
 	sequelize: sequelizeConnection,
 	timestamps: false,

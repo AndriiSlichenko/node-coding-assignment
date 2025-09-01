@@ -36,28 +36,21 @@ interface ItemType {
     priceCents: number,
 };
 
-export const groupByMunicipality = (rawArray: any[]) => {
-    const array: ItemType[] = rawArray.map((item: any) => ({
-        municipality: item?.municipality ?? undefined,
-        priceCents: item?.priceCents,
-    }));
+export const groupByMunicipality = (array: ItemType[]) => array.reduce((acc, item) => {
+    const municipality = item?.municipality;
+    const priceCents = item.priceCents;
 
-    return (array as ItemType[]).reduce((acc, item) => {
-        const { municipality, priceCents } = item;
-
-        if (municipality && typeof municipality !== undefined) {
-            if (!acc[municipality]) {
-                acc[municipality] = [];
-            }
-
-            acc[municipality].push(priceCents);
-        } else {
-            if (!acc.without_municipality) {
-                acc.without_municipality = [];
-            }
-            acc.without_municipality.push(priceCents);
+    if (municipality) {
+        if (!acc[municipality]) {
+            acc[municipality] = [];
         }
+        acc[municipality].push(priceCents);
+    } else {
+        if (!acc.without_municipality) {
+            acc.without_municipality = [];
+        }
+        acc.without_municipality.push(priceCents);
+    }
 
-        return acc;
-    }, {} as Record<string, number[]>)
-};
+    return acc;
+}, {} as Record<string, number[]>);
