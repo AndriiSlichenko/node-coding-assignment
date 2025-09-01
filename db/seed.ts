@@ -1,3 +1,4 @@
+import { Municipality } from '../models/municipality';
 import { Package } from '../models/package';
 import { Price } from '../models/price';
 
@@ -25,10 +26,18 @@ export const seedDb = async () => {
 		{ priceCents: 39_900, packageId: plus.id },
 	], { validate: true });
 
+	await Municipality.bulkCreate([
+		{ priceCents: 60_000, packageId: basic.id, municipality: 'Göteborg' },
+		{ priceCents: 80_000, packageId: basic.id, municipality: 'Stockholm' },
+		{ priceCents: 110_000, packageId: plus.id, municipality: 'Stockholm' },
+		{ priceCents: 120_000, packageId: premium.id, municipality: 'Stockholm' },
+	], { validate: true });
+
 	await Price.bulkCreate([
 		{ priceCents: 55_000, packageId: premium.id },
 		{ priceCents: 66_600, packageId: premium.id },
 		{ priceCents: 77_700, packageId: premium.id },
 		{ priceCents: 88_800, packageId: premium.id },
 	], { validate: true });
+
 };
