@@ -58,9 +58,16 @@ export default {
             throw new Error('Error handling the transaction');
         }
     },
-    async priceFor(pack: Package, municipality: string) {
+    async priceFor(pack: Package, municipality?: string) {
         const packageId = pack.id;
-        const foundPackage = await Municipality.findOne({ where: { packageId, municipality } });
+
+        let foundPackage = null;
+
+        if (!municipality) {
+            foundPackage = await Package.findOne({ where: { id: packageId } });
+        } else {
+            foundPackage = await Municipality.findOne({ where: { packageId, municipality } });
+        }
 
         if (!foundPackage) {
             return null;

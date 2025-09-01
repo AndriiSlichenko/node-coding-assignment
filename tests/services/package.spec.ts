@@ -47,4 +47,49 @@ describe('PackageService', () => {
 
 		expect(response).toBe(200_00);
 	});
+
+	it('Supports adding a price for a specific municipality', async () => {
+		const pack = await Package.create({ name: 'Dunderhonung', priceCents: 0 });
+
+		await packageService.updatePackagePrice(pack, 200_00, 'Göteborg');
+
+		const response = await packageService.priceFor(pack, 'Göteborg');
+
+		expect(response).toBe(200_00);
+	});
+
+	it('Stores the old price of the provided package in its price history', async () => {
+		const pack = await Package.create({ name: 'Dunderhonung', priceCents: 100_00 });
+
+		await packageService.updatePackagePrice(pack, 200_00);
+
+		const priceHistory = await Price.findAll({ where: { packageId: pack.id } });
+
+		expect(priceHistory.length).toBe(1);
+		expect(priceHistory[0].priceCents).toBe(100_00);
+	});
+
+
+	it('Supports adding a price for a specific municipality and check default package price', async () => {
+		const pack = await Package.create({ name: 'Dunderhonung', priceCents: 100_00 });
+
+		await packageService.updatePackagePrice(pack, 200_00, 'Göteborg');
+
+		const response = await packageService.priceFor(pack);
+
+		expect(response).toBe(100_00);
+	});
+
+	it('Supports adding a price for a specific municipality twice and check history and price for a specific municipality', async () => {
+		const pack = await Package.create({ name: 'Dunderhonung', priceCents: 100_00 });
+
+		await packageService.updatePackagePrice(pack, 200_00, 'Göteborg');
+		await packageService.updatePackagePrice(pack, 300_00, 'Göteborg');
+
+		const priceHistory = await Price.findAll({ where: { packageId: pack.id } });
+		const response = await packageService.priceFor(pack, 'Göteborg');
+
+		expect(priceHistory.length).toBe(1);
+		expect(response).toBe(300_00);
+	});
 });
