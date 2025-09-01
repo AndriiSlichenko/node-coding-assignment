@@ -8,7 +8,7 @@ class Price extends Model<InferAttributes<Price>, InferCreationAttributes<Price>
 	declare packageId: ForeignKey<Package['id']>;
 	declare municipality?: string;
 	
-	declare createdAt: CreationOptional<Date>;
+	declare createdAt?: Date;
 	declare updatedAt: CreationOptional<Date>;
 }
 
@@ -26,10 +26,15 @@ Price.init({
 		type: DataTypes.STRING,
 		allowNull: true,
 	},
-	createdAt: DataTypes.DATE,
+	createdAt: {
+		type: DataTypes.DATE,
+		allowNull: true,
+		defaultValue: DataTypes.NOW,
+	},
 	updatedAt: DataTypes.DATE,
 }, {
 	sequelize: sequelizeConnection,
+	timestamps: false,
 });
 
 export { Price };

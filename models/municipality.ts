@@ -30,6 +30,7 @@ Municipality.init({
 	updatedAt: DataTypes.DATE,
 }, {
 	sequelize: sequelizeConnection,
+	timestamps: false,
 });
 
 export { Municipality };
